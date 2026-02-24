@@ -1,0 +1,27 @@
+RewriteEngine On
+RewriteBase /sadewatour/
+
+# Redirect to HTTPS (uncomment for production)
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Don't rewrite existing files/directories
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Route admin pages directly
+RewriteRule ^admin/?$ admin/index.php [L]
+RewriteRule ^admin/(.+)$ admin/$1 [L]
+
+# Route API
+RewriteRule ^api/(.+)$ api/$1 [L]
+
+# Public page routing
+RewriteRule ^paket-tour/?$ index.php?page=packages [L,QSA]
+RewriteRule ^paket/([a-z0-9-]+)/?$ index.php?page=package_detail&slug=$1 [L,QSA]
+RewriteRule ^promo/?$ index.php?page=promo [L,QSA]
+RewriteRule ^tentang/?$ index.php?page=about [L,QSA]
+RewriteRule ^kontak/?$ index.php?page=contact [L,QSA]
+
+# Default to home
+RewriteRule ^$ index.php?page=home [L,QSA]

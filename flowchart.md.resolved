@@ -1,0 +1,187 @@
+# SADEWA TOUR - System Flowchart
+
+## 1. Customer Flow (Area Publik)
+
+```mermaid
+flowchart TD
+    A([Customer Buka Website]) --> B[Home Page]
+    B --> C{Pilih Menu}
+    C --> D[Paket Tour]
+    C --> E[Promo]
+    C --> F[Tentang]
+    C --> G[Kontak]
+    C --> H[WhatsApp Float Button]
+
+    D --> I[Listing Paket + Filter Kategori + Search]
+    I --> J[Klik Detail Paket]
+    J --> K[Halaman Detail Paket]
+    K --> L["Klik 'Pesan via WhatsApp'"]
+    L --> M[Modal Form Muncul]
+    M --> N["Isi Form (Nama, Tanggal, Jumlah, Lokasi, Catatan)"]
+    N --> O[Submit Form]
+    O --> P[API: Simpan Lead ke Database]
+    P --> Q{WA Tersimpan?}
+    Q -- Ya --> R[Auto-Create Customer]
+    Q -- Tidak --> S[Skip]
+    R --> T[Redirect ke wa.me dengan Template Pesan]
+    S --> T
+    T --> U([Chat WhatsApp Admin])
+
+    E --> V[Lihat Promo Aktif + Paket Diskon]
+    H --> U
+
+    style A fill:#4ade80,stroke:#16a34a,color:#000
+    style U fill:#25D366,stroke:#128C7E,color:#fff
+    style P fill:#3b82f6,stroke:#1d4ed8,color:#fff
+    style R fill:#3b82f6,stroke:#1d4ed8,color:#fff
+```
+
+## 2. Admin Flow (Area Dashboard)
+
+```mermaid
+flowchart TD
+    AA([Admin Buka /admin]) --> AB{Sudah Login?}
+    AB -- Tidak --> AC[Halaman Login]
+    AC --> AD[Input Username + Password]
+    AD --> AE{Validasi Bcrypt}
+    AE -- Gagal --> AF[Error: Username/Password Salah]
+    AF --> AC
+    AE -- Berhasil --> AG[Set Session + Audit Log]
+    AB -- Ya --> AG
+    AG --> AH[Dashboard]
+
+    AH --> AI{Pilih Menu Admin}
+    AI --> AJ[Manajemen Paket Tour]
+    AI --> AK[Manajemen Promo]
+    AI --> AL[Leads / Pesanan]
+    AI --> AM[Pelanggan]
+    AI --> AN[Pengaturan]
+    AI --> AO[Audit Log]
+
+    AJ --> AJ1[Listing Paket]
+    AJ1 --> AJ2[Tambah / Edit Paket]
+    AJ2 --> AJ3[Upload Multi Gambar]
+    AJ3 --> AJ4[Simpan + Audit Log]
+    AJ1 --> AJ5[Toggle Aktif / Featured]
+    AJ1 --> AJ6[Hapus Paket]
+
+    AK --> AK1[Listing Promo]
+    AK1 --> AK2[Tambah / Edit Promo Popup]
+    AK2 --> AK3["Set Jadwal (Start/End Date)"]
+    AK3 --> AK4[Simpan + Audit Log]
+
+    AL --> AL1[Tabel Leads + Filter Status]
+    AL1 --> AL2[Update Status Lead]
+    AL1 --> AL3[Lihat Detail + Tambah Catatan]
+    AL1 --> AL4[Export CSV]
+
+    AM --> AM1[Listing Pelanggan]
+    AM1 --> AM2[Edit Status Pelanggan]
+    AM2 --> AM3["Set Status (NEW/RETURNING/VIP/BLACKLIST)"]
+
+    AN --> AN1[Ubah No WhatsApp]
+    AN --> AN2[Ubah Email, Alamat, Instagram]
+    AN --> AN3[Ubah Nama Perusahaan]
+
+    style AA fill:#f97316,stroke:#c2410c,color:#fff
+    style AH fill:#0ea5e9,stroke:#0369a1,color:#fff
+    style AG fill:#4ade80,stroke:#16a34a,color:#000
+    style AF fill:#ef4444,stroke:#b91c1c,color:#fff
+```
+
+## 3. Promo Popup Flow
+
+```mermaid
+flowchart TD
+    PA([Customer Buka Halaman]) --> PB{Ada Promo Aktif?}
+    PB -- Tidak --> PC([Tidak Ada Popup])
+    PB -- Ya --> PD{Sudah Dilihat dalam 24 Jam?}
+    PD -- Ya --> PC
+    PD -- Tidak --> PE["Tampilkan Popup (delay 2 detik)"]
+    PE --> PF{User Action}
+    PF --> PG[Klik Tutup]
+    PF --> PH[Klik CTA Button]
+    PG --> PI[Simpan ke localStorage]
+    PH --> PJ[Redirect ke Link CTA]
+    PI --> PC
+
+    style PE fill:#f97316,stroke:#c2410c,color:#fff
+    style PJ fill:#4ade80,stroke:#16a34a,color:#000
+```
+
+## 4. Database Entity Relationship
+
+```mermaid
+erDiagram
+    ADMINS {
+        int id PK
+        varchar username
+        varchar email
+        varchar password
+    }
+
+    CATEGORIES {
+        int id PK
+        varchar name
+        varchar slug
+    }
+
+    PACKAGES {
+        int id PK
+        int category_id FK
+        varchar title
+        varchar slug
+        decimal price
+        decimal discount_price
+        tinyint is_featured
+        tinyint is_active
+    }
+
+    PACKAGE_IMAGES {
+        int id PK
+        int package_id FK
+        varchar image_path
+        int sort_order
+    }
+
+    CUSTOMERS {
+        int id PK
+        varchar nama
+        varchar no_wa
+        enum status
+    }
+
+    LEADS {
+        int id PK
+        int customer_id FK
+        varchar package_title
+        varchar nama
+        enum status
+    }
+
+    PROMOS {
+        int id PK
+        varchar judul
+        date start_date
+        date end_date
+        tinyint is_active
+    }
+
+    SETTINGS {
+        int id PK
+        varchar setting_key
+        text setting_value
+    }
+
+    AUDIT_LOGS {
+        int id PK
+        int admin_id FK
+        varchar action
+        text detail
+    }
+
+    CATEGORIES ||--o{ PACKAGES : has
+    PACKAGES ||--o{ PACKAGE_IMAGES : has
+    CUSTOMERS ||--o{ LEADS : has
+    ADMINS ||--o{ AUDIT_LOGS : logs
+```
